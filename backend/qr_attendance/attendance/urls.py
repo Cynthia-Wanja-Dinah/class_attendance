@@ -6,4 +6,5 @@ urlpatterns = [
     path('qr/<int:unit_id>/', views.generate_qr),
     path('scan/<int:unit_id>/', views.mark_attendance),
     path('admin/attendance/', views.attendance_records),
+    path('register/', views.register),  # <-- registration endpoint
 ]

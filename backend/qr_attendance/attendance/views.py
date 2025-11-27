@@ -6,6 +6,8 @@ from rest_framework.permissions import IsAuthenticated
 from .models import Student, Unit, Attendance, Enrollment
 from .serializers import UnitSerializer, AttendanceSerializer
 from rest_framework.response import Response
+from django.contrib.auth.models import User
+from rest_framework import status
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
@@ -39,3 +41,29 @@ def attendance_records(request):
     attendance = Attendance.objects.all()
     serializer = AttendanceSerializer(attendance, many=True)
     return Response(serializer.data)
+
+
+
+
+@api_view(['POST'])
+def register(request):
+    username = request.data.get('username')
+    password = request.data.get('password')
+    admission_no = request.data.get('admission_no')
+
+    # Validate input
+    if not username or not password or not admission_no:
+        return Response({"error": "All fields are required"}, status=status.HTTP_400_BAD_REQUEST)
+
+    if User.objects.filter(username=username).exists():
+        return Response({"error": "Username already exists"}, status=status.HTTP_400_BAD_REQUEST)
+
+    if Student.objects.filter(admission_no=admission_no).exists():
+        return Response({"error": "Admission number already registered"}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        user = User.objects.create_user(username=username, password=password)
+        Student.objects.create(user=user, admission_no=admission_no)
+        return Response({"message": "Registration successful"}, status=status.HTTP_201_CREATED)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
